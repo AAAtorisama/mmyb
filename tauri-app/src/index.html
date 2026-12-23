@@ -25,6 +25,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","Pin
 .logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(140deg,#efe9ff,#dcd6ff);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;box-shadow:0 6px 16px rgba(124,108,240,0.20)}
 .brand-name{font-size:17px;font-weight:800;letter-spacing:-0.01em}
 .brand-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.logo img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block}
 .nav{display:flex;flex-direction:column;gap:4px;flex:1;margin-top:6px}
 .nav-item{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:12px;cursor:pointer;color:var(--text-2);font-size:14px;font-weight:600;transition:all .15s;border:none;background:none;text-align:left;width:100%;font-family:inherit}
 .nav-item svg{width:18px;height:18px;flex-shrink:0}
@@ -115,7 +116,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","Pin
 <div class="layout">
   <aside class="sidebar">
     <div class="brand">
-      <div class="logo">🐑</div>
+      <div class="logo"><img src="assets/sheep.png" alt="咩咩音编"></div>
       <div>
         <div class="brand-name">咩咩音编</div>
         <div class="brand-sub">本地音乐解密 · 全程离线</div>
@@ -236,6 +237,16 @@ const invoke = isTauri ? window.__TAURI__.core.invoke : null;
 const tauriDialog = isTauri ? window.__TAURI__.dialog : null;
 const tauriEvent = isTauri ? window.__TAURI__.event : null;
 
+/* ---------- 应用内图标：Phosphor Icons（本地内联，离线可用） ---------- */
+const PH = {
+  upload:'<svg viewBox="0 0 256 256"><line x1="128" y1="144" x2="128" y2="32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="216 144 216 208 40 208 40 144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="88 72 128 32 168 72" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+  squares:'<svg viewBox="0 0 256 256"><rect x="48" y="48" width="64" height="64" rx="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><rect x="144" y="48" width="64" height="64" rx="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><rect x="48" y="144" width="64" height="64" rx="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><rect x="144" y="144" width="64" height="64" rx="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+  filetext:'<svg viewBox="0 0 256 256"><path d="M200,224H56a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h96l56,56V216A8,8,0,0,1,200,224Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="152 32 152 88 208 88" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="96" y1="136" x2="160" y2="136" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="96" y1="168" x2="160" y2="168" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+  music:'<svg viewBox="0 0 256 256"><circle cx="180" cy="164" r="28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><circle cx="52" cy="196" r="28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="208" y1="72" x2="80" y2="104" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="80 196 80 56 208 24 208 164" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+  folder:'<svg viewBox="0 0 256 256"><path d="M32,208V64a8,8,0,0,1,8-8H93.33a8,8,0,0,1,4.8,1.6L128,80h72a8,8,0,0,1,8,8v24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M32,208l30.18-90.53A8,8,0,0,1,69.77,112H232a8,8,0,0,1,7.59,10.53L211.09,208Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+  play:'<svg viewBox="0 0 256 256"><path d="M72,39.88V216.12a8,8,0,0,0,12.15,6.69l144.08-88.12a7.82,7.82,0,0,0,0-13.38L84.15,33.19A8,8,0,0,0,72,39.88Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>'
+};
+
 /* ---------- 通用 ---------- */
 const toast = document.getElementById('toast');
 function showToast(m){ toast.textContent = m; toast.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function(){ toast.classList.remove('show'); }, 3000); }
@@ -268,7 +279,7 @@ function isSupportedFile(f){
   if(m){ var inner = n.slice(0, n.length - m[0].length); return supportedExts.some(function(e){ return inner.endsWith(e); }); }
   return false;
 }
-var ICON_MUSIC = '<svg class="ficon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+var ICON_MUSIC = PH.music.replace('<svg', '<svg class="ficon"');
 function addFile(file){
   var item = document.createElement('div'); item.className = 'file-item';
   item.innerHTML = ICON_MUSIC + '<div class="finfo"><div class="fname"></div><div class="fmeta"></div></div><div class="fstat pending"><span class="spinner"></span>处理中</div>';
@@ -397,7 +408,7 @@ lyricBtn.addEventListener('click', async function(){
 
 /* ---------- 歌曲库 ---------- */
 var library = document.getElementById('library'), songCount = document.getElementById('songCount');
-var ICON_SONG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+var ICON_SONG = PH.music;
 async function loadLibrary(){
   if(!isTauri){ library.innerHTML = '<div class="empty">请使用桌面版打开</div>'; songCount.textContent = '0 首'; return; }
   try{
@@ -429,6 +440,18 @@ async function loadLibrary(){
   }
 }
 loadLibrary();
+
+/* ---- 统一应用 Phosphor 图标 ---- */
+(function(){
+  var map = { decrypt: PH.upload, batch: PH.squares, lyrics: PH.filetext, library: PH.music };
+  Object.keys(map).forEach(function(v){
+    var el = document.querySelector('.nav-item[data-view="' + v + '"] svg');
+    if(el){ el.outerHTML = map[v]; }
+  });
+  var dz = document.querySelector('.dz-icon svg'); if(dz){ dz.outerHTML = PH.upload; }
+  Array.prototype.forEach.call(document.querySelectorAll('.btn-icon svg'), function(s){ s.outerHTML = PH.folder; });
+  Array.prototype.forEach.call(document.querySelectorAll('.btn-primary svg'), function(s){ s.outerHTML = PH.play; });
+})();
 </script>
 </body>
 </html>
