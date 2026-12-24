@@ -3,6 +3,9 @@ name: Build Windows
 on:
   push:
     branches: [ main, master ]
+    paths-ignore:
+      - 'versions/**'
+      - '**.md'
   workflow_dispatch:
 
 permissions:
@@ -41,9 +44,10 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path out | Out-Null
           $rel = 'tauri-app/src-tauri/target/release'
-          if (Test-Path "$rel/music-decryptor.exe") { Copy-Item "$rel/music-decryptor.exe" 'out/MieMie-Audio.exe' }
+          if (Test-Path "$rel/music-decryptor.exe") { Copy-Item "$rel/music-decryptor.exe" 'out/咩咩音编.exe' }
           if (Test-Path "$rel/WebView2Loader.dll") { Copy-Item "$rel/WebView2Loader.dll" 'out/WebView2Loader.dll' }
-          Get-ChildItem "$rel/bundle/nsis/*.exe" -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName (Join-Path 'out' $_.Name) }
+          $setup = Get-ChildItem "$rel/bundle/nsis/*.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($setup) { Copy-Item $setup.FullName 'out/咩咩音编_1.3.3_x64-setup.exe' }
           Get-ChildItem out | Format-Table Name,Length
 
       - name: Upload artifacts
@@ -56,15 +60,15 @@ jobs:
       - name: Publish Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.2
-          name: 咩咩音编 v1.3.2
+          tag_name: v1.3.3
+          name: 咩咩音编 v1.3.3
           draft: false
           body: |
-            咩咩音编 —— 本地音乐解密 / 格式转换工具（清爽浅色简约）
+            咩咩音编 v1.3.3 —— 本地音乐解密 / 格式转换工具（清爽浅色简约）
 
             - 模块：手动解密 / 批量处理 / 歌词转换 / 歌曲库
             - 支持：酷狗 KGG/KGM/KGMA/VPR/KGE、酷我 KWM、网易云 NCM 及 .uc 缓存、QQ 音乐 QMC / 旧式 MFLAC·MGG
             - 全部本地离线处理，不上传任何数据
 
-            安装版：下载 `*-setup.exe`（NSIS）。便携版：`MieMie-Audio.exe`。
+            安装版：`咩咩音编_1.3.3_x64-setup.exe`（NSIS）。便携版：`咩咩音编.exe`。
           files: out/*

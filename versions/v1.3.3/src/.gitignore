@@ -1,0 +1,28 @@
+# 依赖与构建产物
+tauri-app/node_modules/
+tauri-app/src-tauri/target/
+tauri-app/dist/
+
+# 本地数据 / 密钥库 / 音频
+*.db
+*.db-journal
+*.kgg
+*.kgm
+*.kgma
+*.vpr
+*.kge
+*.ncm
+*.uc
+*.uc!
+*.kwm
+*.qmc*
+*.mflac*
+*.mgg*
+*.krc
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# ���ع����ݴ�
+build/
