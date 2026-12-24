@@ -44,10 +44,10 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path out | Out-Null
           $rel = 'tauri-app/src-tauri/target/release'
-          if (Test-Path "$rel/music-decryptor.exe") { Copy-Item "$rel/music-decryptor.exe" 'out/咩咩音编.exe' }
+          if (Test-Path "$rel/music-decryptor.exe") { Copy-Item "$rel/music-decryptor.exe" 'out/MieMie-Audio.exe' }
           if (Test-Path "$rel/WebView2Loader.dll") { Copy-Item "$rel/WebView2Loader.dll" 'out/WebView2Loader.dll' }
           $setup = Get-ChildItem "$rel/bundle/nsis/*.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
-          if ($setup) { Copy-Item $setup.FullName 'out/咩咩音编_1.3.3_x64-setup.exe' }
+          if ($setup) { Copy-Item $setup.FullName 'out/MieMie-Audio_1.3.3_x64-setup.exe' }
           Get-ChildItem out | Format-Table Name,Length
 
       - name: Upload artifacts
@@ -70,5 +70,6 @@ jobs:
             - 支持：酷狗 KGG/KGM/KGMA/VPR/KGE、酷我 KWM、网易云 NCM 及 .uc 缓存、QQ 音乐 QMC / 旧式 MFLAC·MGG
             - 全部本地离线处理，不上传任何数据
 
-            安装版：`咩咩音编_1.3.3_x64-setup.exe`（NSIS）。便携版：`咩咩音编.exe`。
+            安装版：`MieMie-Audio_1.3.3_x64-setup.exe`（NSIS）。便携版：`MieMie-Audio.exe`。
+            运行后应用名显示为「咩咩音编」。
           files: out/*
