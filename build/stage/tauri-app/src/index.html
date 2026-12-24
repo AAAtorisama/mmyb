@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>咩咩音编</title>
+<style>
+:root{
+  --bg:#f6f5fa; --sidebar:#ffffff; --surface:#ffffff; --surface-2:#f2f1f8; --surface-3:#eceaf5;
+  --text:#2c2a35; --text-2:#66636f; --muted:#9a97a6;
+  --border:#ecedf3; --border-strong:#dcdbe7;
+  --accent:#7c6cf0; --accent-2:#a394ff; --accent-soft:#eeebff;
+  --success:#2f9e74; --success-soft:#e7f6ef; --danger:#e35d75; --danger-soft:#fdecf0; --warn:#cf9526;
+  --radius:16px; --radius-sm:11px;
+  --shadow:0 8px 28px rgba(96,84,160,0.08); --shadow-sm:0 2px 10px rgba(96,84,160,0.05);
+  --side-w:226px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden;-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.55}
+.layout{display:flex;height:100vh}
+
+/* Sidebar */
+.sidebar{width:var(--side-w);flex-shrink:0;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:22px 14px 16px}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 8px 20px}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(140deg,#efe9ff,#dcd6ff);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;box-shadow:0 6px 16px rgba(124,108,240,0.20)}
+.brand-name{font-size:17px;font-weight:800;letter-spacing:-0.01em}
+.brand-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.logo img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block}
+.nav{display:flex;flex-direction:column;gap:4px;flex:1;margin-top:6px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:12px;cursor:pointer;color:var(--text-2);font-size:14px;font-weight:600;transition:all .15s;border:none;background:none;text-align:left;width:100%;font-family:inherit}
+.nav-item svg{width:18px;height:18px;flex-shrink:0}
+.nav-item:hover{background:var(--surface-2);color:var(--text)}
+.nav-item.active{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px rgba(124,108,240,0.14)}
+.side-foot{margin-top:auto;padding:14px 8px 2px;font-size:11px;color:var(--muted);line-height:1.6;border-top:1px solid var(--border)}
+
+/* Main */
+.main{flex:1;overflow-y:auto;padding:34px 42px 56px}
+.main-inner{max-width:840px;margin:0 auto}
+.view{display:none;animation:fade .2s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.view-title{font-size:22px;font-weight:800;letter-spacing:-0.02em;display:flex;align-items:center;gap:10px}
+.view-desc{font-size:13px;color:var(--text-2);margin:6px 0 22px}
+.pill{font-size:12px;font-weight:600;color:var(--text-2);background:var(--surface-2);border:1px solid var(--border);padding:2px 12px;border-radius:20px}
+
+/* Dropzone */
+.dropzone{border:2px dashed var(--border-strong);border-radius:var(--radius);padding:48px 24px;text-align:center;cursor:pointer;transition:all .22s;background:var(--surface);box-shadow:var(--shadow-sm)}
+.dropzone:hover,.dropzone.dragover{border-color:var(--accent);background:var(--accent-soft)}
+.dz-icon{width:58px;height:58px;margin:0 auto 16px;color:var(--accent);display:flex;align-items:center;justify-content:center;transition:transform .22s}
+.dropzone:hover .dz-icon,.dropzone.dragover .dz-icon{transform:translateY(-2px)}
+.dz-icon svg{width:56px;height:56px}
+.dropzone p{color:var(--text-2);font-size:14px}
+.dropzone .link{color:var(--accent);font-weight:700}
+.dropzone .hint{font-size:12px;color:var(--muted);margin-top:8px}
+
+/* File list */
+.filelist{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.file-item{display:flex;align-items:center;gap:13px;padding:13px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);box-shadow:var(--shadow-sm);transition:border-color .2s}
+.file-item:hover{border-color:var(--border-strong)}
+.file-item .ficon{width:20px;height:20px;flex-shrink:0;color:var(--accent)}
+.file-item .finfo{flex:1;min-width:0}
+.file-item .fname{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-item .fmeta{font-size:12px;color:var(--muted);margin-top:3px}
+.file-item .fstat{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.fstat.pending{color:var(--warn)}
+.fstat.done{color:var(--success)}
+.fstat.error{color:var(--danger)}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;margin-bottom:16px;box-shadow:var(--shadow-sm)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.card-title{font-weight:700;font-size:15px}
+.card-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.field{display:flex;align-items:center;gap:9px;margin-top:13px}
+.field-label{font-size:12px;color:var(--muted);width:74px;flex-shrink:0;text-align:right}
+.pathinput{flex:1;background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:9px 12px;color:var(--text-2);font-size:13px;font-family:ui-monospace,Consolas,monospace;outline:none;transition:border-color .2s;min-width:0}
+.pathinput:focus{border-color:var(--accent);color:var(--text)}
+.btn-icon{display:inline-flex;align-items:center;justify-content:center;width:38px;height:36px;background:var(--surface-2);border:1px solid var(--border);border-radius:9px;cursor:pointer;transition:all .15s;flex-shrink:0;color:var(--text-2)}
+.btn-icon:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.btn-icon svg{width:17px;height:17px}
+.btn-icon:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary{display:inline-flex;align-items:center;gap:6px;padding:10px 22px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border:none;border-radius:11px;font-size:13px;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 14px rgba(124,108,240,0.28);font-family:inherit}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 7px 20px rgba(124,108,240,0.36)}
+.btn-primary:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-primary svg{width:15px;height:15px}
+.progress-wrap{margin-top:16px}
+.progress-wrap progress{display:block;width:100%;height:12px;accent-color:var(--accent);border-radius:6px}
+.progress-meta{display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;margin-top:8px;color:var(--text-2);font-size:12px}
+.progress-file{margin-top:4px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+
+/* Library */
+.lib{display:flex;flex-direction:column;gap:10px}
+.song-item{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);box-shadow:var(--shadow-sm);transition:all .2s}
+.song-item:hover{border-color:var(--border-strong);transform:translateY(-1px)}
+.song-icon{width:46px;height:46px;flex-shrink:0;border-radius:12px;background:linear-gradient(140deg,#efe9ff,#e0daff);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.song-icon svg{width:22px;height:22px}
+.song-info{flex:1;min-width:0}
+.song-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song-meta{font-size:12px;color:var(--muted);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap}
+.badges{display:flex;gap:6px;flex-shrink:0}
+.badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:7px;white-space:nowrap}
+.badge.quality{background:var(--accent-soft);color:var(--accent)}
+.badge.key{background:var(--success-soft);color:var(--success)}
+.empty{text-align:center;padding:34px 16px;color:var(--muted);font-size:14px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm)}
+
+/* misc */
+.spinner{width:13px;height:13px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .65s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:#2c2a35;color:#fff;padding:11px 24px;border-radius:12px;font-size:13px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;max-width:80vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#d8d6e3;border-radius:6px;border:3px solid var(--bg)}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo"><img src="assets/sheep.png" alt="咩咩音编"></div>
+      <div>
+        <div class="brand-name">咩咩音编</div>
+        <div class="brand-sub">本地音乐解密 · 全程离线</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" data-view="decrypt">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        手动解密
+      </button>
+      <button class="nav-item" data-view="batch">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="3"/><path d="M7 7h10M7 12h10M7 17h6"/></svg>
+        批量处理
+      </button>
+      <button class="nav-item" data-view="lyrics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="15" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+        歌词转换
+      </button>
+      <button class="nav-item" data-view="library">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        歌曲库
+      </button>
+    </nav>
+    <div class="side-foot">所有解密与转换均在本机完成，不上传任何数据。</div>
+  </aside>
+
+  <main class="main">
+    <div class="main-inner">
+
+      <!-- 手动解密 -->
+      <section class="view active" id="view-decrypt">
+        <div class="view-title">手动解密</div>
+        <div class="view-desc">拖入一个或多个加密文件，立即解密并保存到本地</div>
+        <div class="dropzone" id="zone">
+          <div class="dz-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+          <p>拖拽加密文件到这里，或 <span class="link">点击选择</span></p>
+          <div class="hint">支持 酷狗 / 酷我 / 网易云(NCM·UC缓存) / QQ音乐(QMC·旧式MFLAC·MGG)，以及 KRC 歌词</div>
+          <input type="file" id="input" multiple accept=".kgg,.kgm,.kgma,.vpr,.kge,.ncm,.uc,.uc!,.kwm,.qmc0,.qmc2,.qmc3,.qmc4,.qmc6,.qmc8,.qmcflac,.qmcogg,.tkm,.mflac,.mflac0,.mflac1,.mgg,.mgg0,.mgg1,.mggl,.krc,.flac,.mp3,.ogg,.m4a,.aac,.wav" hidden>
+        </div>
+        <div class="filelist" id="list"></div>
+      </section>
+
+      <!-- 批量处理 -->
+      <section class="view" id="view-batch">
+        <div class="view-title">批量处理</div>
+        <div class="view-desc">选择一个文件夹，一次性解密其中所有受支持的音频文件</div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">批量解密音乐</div>
+              <div class="card-sub" id="batchStatus">选择输入与输出文件夹后开始</div>
+            </div>
+            <button class="btn-primary" id="batchBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              开始
+            </button>
+          </div>
+          <div class="field">
+            <span class="field-label">输入文件夹</span>
+            <input type="text" class="pathinput" id="batchInput" placeholder="存放加密音乐的文件夹" />
+            <button class="btn-icon" id="batchBrowse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></button>
+          </div>
+          <div class="field">
+            <span class="field-label">输出文件夹</span>
+            <input type="text" class="pathinput" id="batchOutput" placeholder="解密后保存的文件夹（需与输入不同）" />
+            <button class="btn-icon" id="batchOutputBrowse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></button>
+          </div>
+          <div class="progress-wrap" id="batchProgress" hidden>
+            <progress id="batchBar" max="1" value="0"></progress>
+            <div class="progress-meta"><span id="batchCount"></span><span id="batchOutcome"></span></div>
+            <div class="progress-file" id="batchFile"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 歌词转换 -->
+      <section class="view" id="view-lyrics">
+        <div class="view-title">歌词转换</div>
+        <div class="view-desc">将酷狗的 KRC 加密歌词批量转换为标准 LRC 文本</div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">批量转换歌词</div>
+              <div class="card-sub" id="lyricStatus">选择歌词文件夹与输出文件夹后开始</div>
+            </div>
+            <button class="btn-primary" id="lyricBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              开始
+            </button>
+          </div>
+          <div class="field">
+            <span class="field-label">歌词文件夹</span>
+            <input type="text" class="pathinput" id="lyricInput" placeholder="存放 .krc 歌词的文件夹" />
+            <button class="btn-icon" id="lyricBrowse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></button>
+          </div>
+          <div class="field">
+            <span class="field-label">输出文件夹</span>
+            <input type="text" class="pathinput" id="lyricOutput" placeholder="LRC 输出位置（留空则与歌词同目录）" />
+            <button class="btn-icon" id="lyricOutputBrowse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 歌曲库 -->
+      <section class="view" id="view-library">
+        <div class="view-title">歌曲库 <span class="pill" id="songCount">加载中…</span></div>
+        <div class="view-desc">本地数据库中已下载的歌曲</div>
+        <div class="lib" id="library"></div>
+      </section>
+
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const isTauri = !!window.__TAURI__;
+const invoke = isTauri ? window.__TAURI__.core.invoke : null;
+const tauriDialog = isTauri ? window.__TAURI__.dialog : null;
+const tauriEvent = isTauri ? window.__TAURI__.event : null;
+
+/* ---------- 应用内图标：Phosphor Icons（本地内联，离线可用） ---------- */
+const PH = {
+  upload:'<svg viewBox="0 0 256 256"><line x1="128" y1="144" x2="128" y2="32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="216 144 216 208 40 208 40 144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="88 72 128 32 168 72" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+  squares:'<svg viewBox="0 0 256 256"><rect x="48" y="48" width="64" height="64" rx="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><rect x="144" y="48" width="64" height="64" rx="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><rect x="48" y="144" width="64" height="64" rx="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><rect x="144" y="144" width="64" height="64" rx="8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+  filetext:'<svg viewBox="0 0 256 256"><path d="M200,224H56a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h96l56,56V216A8,8,0,0,1,200,224Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="152 32 152 88 208 88" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="96" y1="136" x2="160" y2="136" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="96" y1="168" x2="160" y2="168" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+  music:'<svg viewBox="0 0 256 256"><circle cx="180" cy="164" r="28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><circle cx="52" cy="196" r="28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="208" y1="72" x2="80" y2="104" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="80 196 80 56 208 24 208 164" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+  folder:'<svg viewBox="0 0 256 256"><path d="M32,208V64a8,8,0,0,1,8-8H93.33a8,8,0,0,1,4.8,1.6L128,80h72a8,8,0,0,1,8,8v24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M32,208l30.18-90.53A8,8,0,0,1,69.77,112H232a8,8,0,0,1,7.59,10.53L211.09,208Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>',
+  play:'<svg viewBox="0 0 256 256"><path d="M72,39.88V216.12a8,8,0,0,0,12.15,6.69l144.08-88.12a7.82,7.82,0,0,0,0-13.38L84.15,33.19A8,8,0,0,0,72,39.88Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>'
+};
+
+/* ---------- 通用 ---------- */
+const toast = document.getElementById('toast');
+function showToast(m){ toast.textContent = m; toast.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function(){ toast.classList.remove('show'); }, 3000); }
+function formatSize(b){ if(b<1024) return b+' B'; if(b<1048576) return (b/1024).toFixed(1)+' KB'; return (b/1048576).toFixed(1)+' MB'; }
+function formatDuration(ms){ if(!ms) return '--:--'; var s=Math.floor(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function formatBitrate(br){ return br ? Math.round(br/1000)+' kbps' : ''; }
+function fileToUint8(file){ return new Promise(function(res,rej){ var r=new FileReader(); r.onload=function(){res(new Uint8Array(r.result))}; r.onerror=rej; r.readAsArrayBuffer(file); }); }
+function downloadBytes(data,name){ var blob=new Blob([data]); var url=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=url; a.download=name; a.click(); setTimeout(function(){URL.revokeObjectURL(url)},1500); }
+function genJobId(){ return Array.from(crypto.getRandomValues(new Uint8Array(16)), function(b){return b.toString(16).padStart(2,'0')}).join(''); }
+
+/* ---------- 视图切换 ---------- */
+var navItems = [].slice.call(document.querySelectorAll('.nav-item'));
+navItems.forEach(function(btn){
+  btn.addEventListener('click', function(){
+    navItems.forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    [].slice.call(document.querySelectorAll('.view')).forEach(function(v){ v.classList.remove('active'); });
+    document.getElementById('view-'+btn.dataset.view).classList.add('active');
+    if(btn.dataset.view==='library'){ loadLibrary(); }
+  });
+});
+
+/* ---------- 手动解密 ---------- */
+var zone = document.getElementById('zone'), input = document.getElementById('input'), list = document.getElementById('list');
+var supportedExts = ['.kgg','.kgm','.kgma','.vpr','.kge','.ncm','.uc','.uc!','.kwm','.qmc0','.qmc2','.qmc3','.qmc4','.qmc6','.qmc8','.qmcflac','.qmcogg','.tkm','.mflac','.mflac0','.mflac1','.mgg','.mgg0','.mgg1','.mggl','.krc'];
+function isSupportedFile(f){
+  var n = f.name.toLowerCase();
+  if(supportedExts.some(function(e){ return n.endsWith(e); })) return true;
+  var m = n.match(/\.(mp3|flac|ogg|m4a|aac|wav|dff)$/);
+  if(m){ var inner = n.slice(0, n.length - m[0].length); return supportedExts.some(function(e){ return inner.endsWith(e); }); }
+  return false;
+}
+var ICON_MUSIC = PH.music.replace('<svg', '<svg class="ficon"');
+function addFile(file){
+  var item = document.createElement('div'); item.className = 'file-item';
+  item.innerHTML = ICON_MUSIC + '<div class="finfo"><div class="fname"></div><div class="fmeta"></div></div><div class="fstat pending"><span class="spinner"></span>处理中</div>';
+  item.querySelector('.fname').textContent = file.name;
+  item.querySelector('.fmeta').textContent = formatSize(file.size);
+  list.appendChild(item);
+  processFile(file, item);
+}
+async function processFile(file, item){
+  var stat = item.querySelector('.fstat');
+  try{
+    if(!isTauri){ throw new Error('请使用桌面版'); }
+    var bytes = await fileToUint8(file);
+    if(file.name.toLowerCase().endsWith('.krc')){
+      var lrc = await invoke('decrypt_krc', { fileData: Array.from(bytes) });
+      downloadBytes(new TextEncoder().encode(lrc), file.name.replace(/\.krc$/i,'') + '.lrc');
+      stat.className = 'fstat done'; stat.textContent = '已保存 LRC';
+      item.querySelector('.fmeta').textContent = formatSize(file.size) + ' → LRC';
+    }else{
+      var r = await invoke('decrypt_file', { fileData: Array.from(bytes), filename: file.name });
+      downloadBytes(new Uint8Array(r.audio), r.title + '.' + r.format);
+      stat.className = 'fstat done'; stat.textContent = '已保存';
+      item.querySelector('.fmeta').textContent = formatSize(file.size) + ' → ' + formatSize(r.audio.length);
+    }
+  }catch(e){
+    stat.className = 'fstat error'; stat.textContent = '失败: ' + ((e && e.message) || e);
+    item.style.borderColor = 'var(--danger)';
+  }
+}
+['dragenter','dragover'].forEach(function(ev){ zone.addEventListener(ev, function(e){ e.preventDefault(); zone.classList.add('dragover'); }); });
+['dragleave','drop'].forEach(function(ev){ zone.addEventListener(ev, function(e){ e.preventDefault(); zone.classList.remove('dragover'); }); });
+zone.addEventListener('drop', function(e){
+  var files = [].slice.call(e.dataTransfer.files); if(!files.length) return;
+  var ok = files.filter(isSupportedFile);
+  if(ok.length < files.length) showToast('已忽略不支持的格式');
+  ok.forEach(addFile);
+});
+zone.addEventListener('click', function(){ input.click(); });
+input.addEventListener('change', function(e){ [].slice.call(e.target.files).forEach(addFile); input.value=''; });
+
+/* ---------- 批量解密 ---------- */
+var batchInput = document.getElementById('batchInput'), batchOutput = document.getElementById('batchOutput');
+var batchBrowse = document.getElementById('batchBrowse'), batchOutputBrowse = document.getElementById('batchOutputBrowse');
+var batchBtn = document.getElementById('batchBtn'), batchStatus = document.getElementById('batchStatus');
+var batchProgress = document.getElementById('batchProgress'), batchBar = document.getElementById('batchBar');
+var batchCount = document.getElementById('batchCount'), batchOutcome = document.getElementById('batchOutcome'), batchFile = document.getElementById('batchFile');
+var batchRunning = false;
+function saveBatch(){ try{ localStorage.setItem('batchIn', batchInput.value); localStorage.setItem('batchOut', batchOutput.value); }catch(e){} }
+try{ batchInput.value = localStorage.getItem('batchIn') || ''; batchOutput.value = localStorage.getItem('batchOut') || ''; }catch(e){}
+batchInput.addEventListener('change', saveBatch); batchOutput.addEventListener('change', saveBatch);
+if(isTauri && tauriDialog){
+  batchBrowse.addEventListener('click', async function(){ var s = await tauriDialog.open({directory:true, multiple:false}); if(s){ batchInput.value = s; saveBatch(); } });
+  batchOutputBrowse.addEventListener('click', async function(){ var s = await tauriDialog.open({directory:true, multiple:false}); if(s){ batchOutput.value = s; saveBatch(); } });
+}else{ batchBrowse.disabled = true; batchOutputBrowse.disabled = true; }
+if(isTauri){ invoke('get_kugou_dir').then(function(d){ if(d && !batchInput.value){ batchInput.value = d; saveBatch(); } }); }
+function cmpPath(p){ if(/Windows/i.test(navigator.userAgent)) return p.replace(/\//g,'\\').replace(/\\+$/,'').toLowerCase(); return p.replace(/\/+$/,''); }
+batchBtn.addEventListener('click', async function(){
+  if(!isTauri){ showToast('请使用桌面版'); return; }
+  if(batchRunning) return;
+  var id = batchInput.value.trim(), od = batchOutput.value.trim();
+  if(!id){ showToast('请选择输入文件夹'); return; }
+  if(!od){ showToast('请选择输出文件夹'); return; }
+  if(cmpPath(id) === cmpPath(od)){ showToast('输出文件夹不能与输入相同'); return; }
+  var jobId = genJobId();
+  batchRunning = true; batchBtn.disabled = true; batchStatus.textContent = '正在准备…';
+  batchProgress.hidden = false; batchBar.max = 1; batchBar.value = 0;
+  batchCount.textContent = '正在统计文件…'; batchOutcome.textContent = ''; batchFile.textContent = '';
+  var unlisten = null, last = -1;
+  try{
+    unlisten = await tauriEvent.listen('batch-progress', function(ev){
+      var p = ev.payload;
+      if(!p || p.jobId !== jobId || p.processed <= last) return;
+      last = p.processed;
+      batchBar.max = Math.max(p.total,1); batchBar.value = p.processed;
+      batchCount.textContent = '已处理 ' + p.processed + ' / ' + p.total;
+      batchOutcome.textContent = '成功 ' + p.succeeded + ' · 失败 ' + p.failed;
+      batchFile.textContent = p.currentFile ? ('最近：' + p.currentFile) : '';
+    });
+    batchStatus.textContent = '批量处理中…';
+    var r = await invoke('batch_decrypt', { inputDir: id, outputDir: od, jobId: jobId });
+    batchBar.max = Math.max(r.total,1); batchBar.value = r.total;
+    batchCount.textContent = '已处理 ' + (r.succeeded + r.failed) + ' / ' + r.total;
+    batchOutcome.textContent = '成功 ' + r.succeeded + ' · 失败 ' + r.failed;
+    batchFile.textContent = '';
+    batchStatus.textContent = r.total ? ('完成：成功 ' + r.succeeded + '，失败 ' + r.failed) : '没有找到可解密的音频文件';
+    showToast('批量解密完成：' + r.succeeded + ' 成功，' + r.failed + ' 失败');
+  }catch(e){
+    batchStatus.textContent = '失败：' + ((e && e.message) || e);
+    showToast('批量解密失败');
+  }finally{
+    batchRunning = false; batchBtn.disabled = false;
+    if(unlisten) unlisten();
+  }
+});
+
+/* ---------- 歌词转换 ---------- */
+var lyricInput = document.getElementById('lyricInput'), lyricOutput = document.getElementById('lyricOutput');
+var lyricBrowse = document.getElementById('lyricBrowse'), lyricOutputBrowse = document.getElementById('lyricOutputBrowse');
+var lyricBtn = document.getElementById('lyricBtn'), lyricStatus = document.getElementById('lyricStatus');
+var lyricRunning = false;
+function saveLyric(){ try{ localStorage.setItem('lyricIn', lyricInput.value); localStorage.setItem('lyricOut', lyricOutput.value); }catch(e){} }
+try{ lyricInput.value = localStorage.getItem('lyricIn') || ''; lyricOutput.value = localStorage.getItem('lyricOut') || ''; }catch(e){}
+lyricInput.addEventListener('change', saveLyric); lyricOutput.addEventListener('change', saveLyric);
+if(isTauri && tauriDialog){
+  lyricBrowse.addEventListener('click', async function(){ var s = await tauriDialog.open({directory:true, multiple:false}); if(s){ lyricInput.value = s; saveLyric(); } });
+  lyricOutputBrowse.addEventListener('click', async function(){ var s = await tauriDialog.open({directory:true, multiple:false}); if(s){ lyricOutput.value = s; saveLyric(); } });
+}else{ lyricBrowse.disabled = true; lyricOutputBrowse.disabled = true; }
+if(isTauri){ invoke('get_kugou_lyrics_dir').then(function(d){ if(d && !lyricInput.value){ lyricInput.value = d; saveLyric(); } }); }
+lyricBtn.addEventListener('click', async function(){
+  if(!isTauri){ showToast('请使用桌面版'); return; }
+  if(lyricRunning) return;
+  var id = lyricInput.value.trim(), od = lyricOutput.value.trim();
+  if(!id){ showToast('请选择歌词文件夹'); return; }
+  if(!od){ od = id; lyricOutput.value = id; saveLyric(); }
+  lyricRunning = true; lyricBtn.disabled = true; lyricStatus.textContent = '处理中…';
+  try{
+    var r = await invoke('batch_decrypt_lyrics', { inputDir: id, outputDir: od });
+    lyricStatus.textContent = '完成：' + r.succeeded + ' / ' + r.total + ' 成功' + (r.failed > 0 ? ('，' + r.failed + ' 失败') : '');
+    showToast('歌词转换完成：' + r.succeeded + ' 成功，' + r.failed + ' 失败');
+  }catch(e){
+    lyricStatus.textContent = '失败：' + ((e && e.message) || e);
+    showToast('歌词转换失败');
+  }
+  lyricRunning = false; lyricBtn.disabled = false;
+});
+
+/* ---------- 歌曲库 ---------- */
+var library = document.getElementById('library'), songCount = document.getElementById('songCount');
+var ICON_SONG = PH.music;
+async function loadLibrary(){
+  if(!isTauri){ library.innerHTML = '<div class="empty">请使用桌面版打开</div>'; songCount.textContent = '0 首'; return; }
+  try{
+    var data = await invoke('get_songs');
+    if(!data.success){
+      songCount.textContent = '0 首';
+      library.innerHTML = '<div class="empty">' + (data.error || '无法加载歌曲库') + '</div>';
+      return;
+    }
+    songCount.textContent = data.total + ' 首';
+    if(!data.songs || !data.songs.length){ library.innerHTML = '<div class="empty">数据库中没有可解密的歌曲</div>'; return; }
+    library.innerHTML = '';
+    data.songs.forEach(function(s){
+      var parts = [];
+      if(s.bitrate) parts.push(formatBitrate(s.bitrate));
+      if(s.duration_ms) parts.push(formatDuration(s.duration_ms));
+      if(s.file_size) parts.push(formatSize(s.file_size));
+      var el = document.createElement('div'); el.className = 'song-item';
+      el.innerHTML = '<div class="song-icon">' + ICON_SONG + '</div>' +
+        '<div class="song-info"><div class="song-name"></div><div class="song-meta"></div></div>' +
+        '<div class="badges">' + (s.quality ? '<span class="badge quality">' + s.quality + 'k</span>' : '') + '<span class="badge key">有密钥</span></div>';
+      el.querySelector('.song-name').textContent = s.display_name || s.filename || '未知歌曲';
+      el.querySelector('.song-meta').textContent = parts.join(' · ');
+      library.appendChild(el);
+    });
+  }catch(e){
+    songCount.textContent = '0 首';
+    library.innerHTML = '<div class="empty">加载歌曲库失败</div>';
+  }
+}
+loadLibrary();
+
+/* ---- 统一应用 Phosphor 图标 ---- */
+(function(){
+  var map = { decrypt: PH.upload, batch: PH.squares, lyrics: PH.filetext, library: PH.music };
+  Object.keys(map).forEach(function(v){
+    var el = document.querySelector('.nav-item[data-view="' + v + '"] svg');
+    if(el){ el.outerHTML = map[v]; }
+  });
+  var dz = document.querySelector('.dz-icon svg'); if(dz){ dz.outerHTML = PH.upload; }
+  Array.prototype.forEach.call(document.querySelectorAll('.btn-icon svg'), function(s){ s.outerHTML = PH.folder; });
+  Array.prototype.forEach.call(document.querySelectorAll('.btn-primary svg'), function(s){ s.outerHTML = PH.play; });
+})();
+</script>
+</body>
+</html>

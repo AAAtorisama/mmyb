@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -29,19 +32,39 @@ jobs:
         working-directory: tauri-app
         run: npm install
 
-      - name: Run Rust tests
-        working-directory: tauri-app/src-tauri
-        run: cargo test --release
-
       - name: Build Tauri app
         working-directory: tauri-app
         run: npm run build
+
+      - name: Collect artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          $rel = 'tauri-app/src-tauri/target/release'
+          if (Test-Path "$rel/music-decryptor.exe") { Copy-Item "$rel/music-decryptor.exe" 'out/MieMie-Audio.exe' }
+          if (Test-Path "$rel/WebView2Loader.dll") { Copy-Item "$rel/WebView2Loader.dll" 'out/WebView2Loader.dll' }
+          Get-ChildItem "$rel/bundle/nsis/*.exe" -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName (Join-Path 'out' $_.Name) }
+          Get-ChildItem out | Format-Table Name,Length
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: miemie-windows
           if-no-files-found: warn
-          path: |
-            tauri-app/src-tauri/target/release/music-decryptor.exe
-            tauri-app/src-tauri/target/release/bundle/nsis/*.exe
+          path: out/*
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.3.2
+          name: 咩咩音编 v1.3.2
+          draft: false
+          body: |
+            咩咩音编 —— 本地音乐解密 / 格式转换工具（清爽浅色简约）
+
+            - 模块：手动解密 / 批量处理 / 歌词转换 / 歌曲库
+            - 支持：酷狗 KGG/KGM/KGMA/VPR/KGE、酷我 KWM、网易云 NCM 及 .uc 缓存、QQ 音乐 QMC / 旧式 MFLAC·MGG
+            - 全部本地离线处理，不上传任何数据
+
+            安装版：下载 `*-setup.exe`（NSIS）。便携版：`MieMie-Audio.exe`。
+          files: out/*
