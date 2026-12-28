@@ -47,7 +47,7 @@ jobs:
           if (Test-Path "$rel/music-decryptor.exe") { Copy-Item "$rel/music-decryptor.exe" 'out/MieMie-Audio.exe' }
           if (Test-Path "$rel/WebView2Loader.dll") { Copy-Item "$rel/WebView2Loader.dll" 'out/WebView2Loader.dll' }
           $setup = Get-ChildItem "$rel/bundle/nsis/*.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
-          if ($setup) { Copy-Item $setup.FullName 'out/MieMie-Audio_1.3.5_x64-setup.exe' }
+          if ($setup) { Copy-Item $setup.FullName 'out/MieMie-Audio_1.3.6_x64-setup.exe' }
           Get-ChildItem out | Format-Table Name,Length
 
       - name: Upload artifacts
@@ -60,17 +60,16 @@ jobs:
       - name: Publish Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.5
-          name: 咩咩音编 v1.3.5
+          tag_name: v1.3.6
+          name: 咩咩音编 v1.3.6
           draft: false
           body: |
-            咩咩音编 v1.3.5 —— 修复图标白边 + 脚本重复声明
+            咩咩音编 v1.3.6 —— 彻底修复导航/脚本错误 + 图标圆角无白边
 
-            - 修复：应用图标四周白边（去掉不透明白底，改为透明圆角）
-            - 修复：脚本合并为单一作用域，消除“Identifier 'isTauri' has already been declared”类错误
-            - 侧边栏导航独立脚本，切换稳定
+            - 修复：整段脚本改为立即执行函数（独立作用域），消除 `Identifier 'isTauri' has already been declared` 一类重复声明错误，侧边栏导航与各功能恢复正常
+            - 修复：应用图标改为奶油色背景的圆角图标，四角透明无白边；侧栏头像同为彩色小羊
             - 功能：手动解密 / 批量处理 / 歌词转换 / 歌曲库
             - 支持：酷狗 KGG/KGM/KGMA/VPR/KGE、酷我 KWM、网易云 NCM 及 .uc 缓存、QQ 音乐 QMC / 旧式 MFLAC·MGG
 
-            安装版：`MieMie-Audio_1.3.5_x64-setup.exe`。便携版：`MieMie-Audio.exe`。
+            安装版：`MieMie-Audio_1.3.6_x64-setup.exe`。便携版：`MieMie-Audio.exe`。
           files: out/*

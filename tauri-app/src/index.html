@@ -22,7 +22,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","Pin
 /* Sidebar */
 .sidebar{width:var(--side-w);flex-shrink:0;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:22px 14px 16px}
 .brand{display:flex;align-items:center;gap:12px;padding:2px 8px 20px}
-.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(140deg,#efe9ff,#dcd6ff);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;box-shadow:0 6px 16px rgba(124,108,240,0.20)}
+.logo{width:44px;height:44px;border-radius:14px;background:#fff7e6;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;box-shadow:0 6px 16px rgba(124,108,240,0.20)}
 .brand-name{font-size:17px;font-weight:800;letter-spacing:-0.01em}
 .brand-sub{font-size:11px;color:var(--muted);margin-top:2px}
 .logo img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block}
@@ -140,7 +140,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","Pin
         歌曲库
       </button>
     </nav>
-    <div class="side-foot">所有解密与转换均在本机完成，不上传任何数据。<div style="margin-top:6px;color:var(--muted)">咩咩音编 v1.3.5</div></div>
+    <div class="side-foot">所有解密与转换均在本机完成，不上传任何数据。<div style="margin-top:6px;color:var(--muted)">咩咩音编 v1.3.6</div></div>
   </aside>
 
   <main class="main">
@@ -232,7 +232,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","Pin
 </div>
 <div class="toast" id="toast"></div>
 <script>
-/* 独立导航脚本：不依赖其他模块，保证侧边栏始终可切换 */
+(function(){
+/* 整段包进立即执行函数：所有 const/var 均为函数作用域，避免与运行时注入的同名全局声明（如 isTauri）冲突 */
 window.onerror = function(m, s, l, c){
   try{
     var b = document.getElementById('__err');
@@ -478,6 +479,7 @@ loadLibrary();
   var dz = document.querySelector('.dz-icon svg'); if(dz){ dz.outerHTML = PH.upload; }
   Array.prototype.forEach.call(document.querySelectorAll('.btn-icon svg'), function(s){ s.outerHTML = PH.folder; });
   Array.prototype.forEach.call(document.querySelectorAll('.btn-primary svg'), function(s){ s.outerHTML = PH.play; });
+})();
 })();
 </script>
 </body>
